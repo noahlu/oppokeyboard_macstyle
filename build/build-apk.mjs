@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Build the MacKeyboard layout APK from layout/oppo-pad-mac-layout.kcm.
+// Build the MacKeyboard layout APK. Default layout is the recommended
+// custom variant: layout/oppo-pad-mac-layout-custom.kcm.
 //
 // The APK is a standard Android keyboard-layout package: a receiver that
 // answers QUERY_KEYBOARD_LAYOUTS plus the .kcm file as a raw resource.
@@ -17,7 +18,8 @@
 // signing certificate is generic (all fields "Unknown"), Android may
 // show an unknown-source / Play Protect prompt at install time.
 //
-// Output: dist/OPPO-Pad-Mac-Keyboard-Alt-Ctrl-Swap.apk
+// Default output: dist/OPPO-Pad-Mac-Keyboard-Custom.apk
+// Optional args: node build/build-apk.mjs [layout.kcm] [output.apk]
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -33,7 +35,10 @@ const exkeymo = resolve(process.env.EXKEYMO_DIR);
 const { unzip, zip } = await import(pathToFileURL(join(exkeymo, 'js/zip.js')));
 const { signV1 } = await import(pathToFileURL(join(exkeymo, 'js/signer.js')));
 
-const kcm = readFileSync(join(root, 'layout/oppo-pad-mac-layout.kcm'), 'utf8');
+const layoutPath = process.argv[2]
+  ? resolve(process.argv[2])
+  : join(root, 'layout/oppo-pad-mac-layout-custom.kcm');
+const kcm = readFileSync(layoutPath, 'utf8');
 const template = new Uint8Array(
   readFileSync(join(exkeymo, 'assets/app-oneLayout-release-unsigned.apk'))
 );
@@ -50,6 +55,8 @@ const key = readFileSync(join(exkeymo, 'assets/key.pem'), 'utf8');
 const apk = await zip([...(await signV1(patched, cert, key)), ...patched]);
 
 mkdirSync(join(root, 'dist'), { recursive: true });
-const out = join(root, 'dist/OPPO-Pad-Mac-Keyboard-Alt-Ctrl-Swap.apk');
+const out = process.argv[3]
+  ? resolve(process.argv[3])
+  : join(root, 'dist/OPPO-Pad-Mac-Keyboard-Custom.apk');
 writeFileSync(out, apk);
 console.log(`Wrote ${out} (${apk.length} bytes)`);
