@@ -1,70 +1,70 @@
 # MacKeyboard
 
-让 Android 平板原装键盘用上 Mac 习惯的拇指位快捷键：空格旁的 `Alt` 变成 `Ctrl`，拇指一搭就能复制、粘贴。
+English | [简体中文](README.zh.md)
 
 Swap Ctrl and Alt on an Android tablet keyboard so the thumb-position keys next to the space bar act as Ctrl — Mac-style copy/paste on Android.
 
-## 问题
+## The problem
 
-OPPO Pad 4 Pro 原装智能触控键盘底行是：
+The official OPPO Pad 4 Pro Smart Touch Keyboard has this bottom row:
 
 ```text
-Ctrl | 搜索 | AI | Alt | 空格 | Alt | Ctrl | 方向键
+Ctrl | Search | AI | Alt | Space | Alt | Ctrl | Arrow keys
 ```
 
-Android 的复制粘贴是 `Ctrl+C/V`，而 `Ctrl` 在最角落，要用小指去够；Mac 用户习惯的拇指位（空格旁）在这块键盘上是 `Alt`，按 `Alt+C` 什么都不会发生。
+Android copy/paste is `Ctrl+C/V`, but `Ctrl` sits in the far corner where your pinky has to reach for it. The thumb position next to the space bar — where Mac users expect `Cmd` — is `Alt` on this keyboard, and `Alt+C` does nothing.
 
-## 做法
+## The fix
 
-把左右两侧的 `Ctrl` 与 `Alt` 互换，只改四个扫描码的映射，其余按键（包括搜索键、AI 键）不动：
+Swap `Ctrl` and `Alt` on both sides. Only four scancodes are remapped; every other key (including Search and AI) is untouched:
 
-| 物理按键 | 交换后发送 |
+| Physical key | Sends after swap |
 |---|---|
-| 左角 `Ctrl` | `Alt` |
-| 左拇指位 `Alt`（空格左） | `Ctrl` |
-| 右拇指位 `Alt`（空格右） | `Ctrl` |
-| 右角 `Ctrl` | `Alt` |
+| Left corner `Ctrl` | `Alt` |
+| Left thumb `Alt` (left of space) | `Ctrl` |
+| Right thumb `Alt` (right of space) | `Ctrl` |
+| Right corner `Ctrl` | `Alt` |
 
-效果：
+Result:
 
-- 拇指位 `Alt+C/V/X/Z/A` = 复制 / 粘贴 / 剪切 / 撤销 / 全选，和 Mac 上 `Cmd+C/V/X/Z/A` 的手位一致
-- 副作用：Android 的 `Alt+Tab` 切应用移到角落键，即角落 `Ctrl+Tab`
+- Thumb-position `Alt+C/V/X/Z/A` = copy / paste / cut / undo / select all, matching the hand position of `Cmd+C/V/X/Z/A` on a Mac.
+- Side effect: Android's `Alt+Tab` app switching moves to the corner key, i.e. corner `Ctrl+Tab`.
 
-实现是一个标准的 Android 键盘布局包（keyboard layout APK）：一个回答 `QUERY_KEYBOARD_LAYOUTS` 的 receiver 加一份 `.kcm`（Key Character Map，键字符映射）布局文件。无任何权限，无可执行逻辑。核心改动只有四行，见 [`layout/swap-ctrl-alt.kcm`](layout/swap-ctrl-alt.kcm)；打包进 APK 的完整布局是 AOSP（Android Open Source Project，安卓开源项目）英文（美国）布局加这四行，见 [`layout/oppo-pad-mac-layout.kcm`](layout/oppo-pad-mac-layout.kcm)。
+The implementation is a standard Android keyboard-layout package (keyboard layout APK): a receiver answering `QUERY_KEYBOARD_LAYOUTS` plus a `.kcm` (Key Character Map) layout file. No permissions, no executable logic. The actual change is four lines, see [`layout/swap-ctrl-alt.kcm`](layout/swap-ctrl-alt.kcm); the full layout packaged into the APK is the AOSP (Android Open Source Project) English (US) layout plus those four lines, see [`layout/oppo-pad-mac-layout.kcm`](layout/oppo-pad-mac-layout.kcm).
 
-## 安装使用
+## Install and use
 
-1. 先看系统有没有现成开关：设置里搜「物理键盘」「实体键盘」或「辅助键」，部分 Android 14+ 系统（含部分 ColorOS 版本）自带修饰键互换，有就直接用系统的，不用装这个包。
-2. 没有的话，安装本项目构建出的 APK（见下「自己构建」；APK 不随仓库分发）。
-3. 连接键盘后，到 设置 → 物理键盘（或实体键盘）→ 选择你的键盘 → 键盘布局，选 `ExKeyMo Layout`。
-4. 验证：选中一段文字，拇指位 `Alt+C` 再 `Alt+V`，能复制粘贴即生效。
+1. First check whether your system already has this switch: search Settings for "Physical keyboard" or "Modifier keys". Some Android 14+ systems (including some ColorOS versions) can swap modifier keys natively — if yours can, use that and skip this package.
+2. Otherwise, install the APK built from this project (see "Build it yourself" below; the APK is not distributed with the repo).
+3. With the keyboard connected, go to Settings → Physical keyboard → select your keyboard → Keyboard layout, and choose `ExKeyMo Layout`.
+4. Verify: select some text, press thumb-position `Alt+C` then `Alt+V`. If it copies and pastes, you're done.
 
-注意事项：
+Notes:
 
-- 磁吸连接和蓝牙连接可能被系统当作两台键盘，需要分别选布局；换连接方式后快捷键不灵，先检查布局还在不在。
-- 若布局列表里没有 `ExKeyMo Layout`，可能是系统对布局包的发现方式不同，欢迎提 issue 并注明设备与系统版本。
-- 扫描码用的是标准 Linux evdev 编码（左 Ctrl=29、左 Alt=56、右 Ctrl=97、右 Alt=100）。个别键盘若不走标准编码，需要改 [`layout/swap-ctrl-alt.kcm`](layout/swap-ctrl-alt.kcm) 里的数字重新构建。
-- 回滚：布局切回 English (US)，或直接卸载这个 APK。
+- Magnetic (pogo-pin) and Bluetooth connections may be treated as two different keyboards; select the layout for each. If shortcuts stop working after switching connection type, check the layout selection first.
+- If `ExKeyMo Layout` doesn't appear in the layout list, your system may discover layout packages differently. Please open an issue with your device and OS version.
+- Scancodes are the standard Linux evdev codes (left Ctrl=29, left Alt=56, right Ctrl=97, right Alt=100). If your keyboard uses non-standard codes, edit the numbers in [`layout/swap-ctrl-alt.kcm`](layout/swap-ctrl-alt.kcm) and rebuild.
+- Rollback: switch the layout back to English (US), or uninstall the APK.
 
-## 自己构建
+## Build it yourself
 
-打包与签名用开源的 [ExKeyMo](https://github.com/ris58h/exkeymo) 静态构建器（Unlicense 许可），本仓库不 vendoring 它的代码：
+Packaging and signing use the open-source [ExKeyMo](https://github.com/ris58h/exkeymo) static builder (Unlicense), which is not vendored in this repo:
 
 ```bash
 git clone https://github.com/ris58h/exkeymo
 EXKEYMO_DIR=./exkeymo node build/build-apk.mjs
-# 输出 dist/OPPO-Pad-Mac-Keyboard-Alt-Ctrl-Swap.apk
+# Output: dist/OPPO-Pad-Mac-Keyboard-Alt-Ctrl-Swap.apk
 ```
 
-签名是 ExKeyMo 的通用 v1（JAR）签名，证书信息为 Unknown，安装时 Android 可能弹未知来源或 Play Protect 提示，属正常现象；介意的话可自行重新签名。
+The signature is ExKeyMo's generic v1 (JAR) signature with an all-"Unknown" certificate, so Android may show an unknown-source or Play Protect prompt at install time. That's expected; re-sign it yourself if you prefer.
 
-## 适用范围
+## Scope
 
-- 为 OPPO Pad 4 Pro 原装智能触控键盘制作，作者自用正常。
-- 原理上适用于任何底行是 `Ctrl … Alt | 空格 | Alt … Ctrl` 且走标准扫描码的 Android 物理键盘。
+- Built for the official OPPO Pad 4 Pro Smart Touch Keyboard; in daily use by the author.
+- In principle works for any Android physical keyboard whose bottom row is `Ctrl … Alt | Space | Alt … Ctrl` with standard scancodes.
 
-## 许可
+## License
 
-- 本项目自有代码与文档：MIT，见 [LICENSE](LICENSE)。
-- `layout/oppo-pad-mac-layout.kcm` 基于 AOSP 的 `english_us.kcm`，保留其 Apache License 2.0 版权头。
-- 构建工具 ExKeyMo 为 Unlicense，未包含在本仓库中。
+- This project's own code and docs: MIT, see [LICENSE](LICENSE).
+- `layout/oppo-pad-mac-layout.kcm` is derived from AOSP's `english_us.kcm` and retains its Apache License 2.0 header.
+- The ExKeyMo build tool is Unlicense and is not included in this repo.
