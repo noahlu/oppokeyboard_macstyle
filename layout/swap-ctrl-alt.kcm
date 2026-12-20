@@ -1,0 +1,21 @@
+# MacKeyboard: swap Ctrl and Alt on both sides.
+#
+# For keyboards whose bottom row is:
+#   Ctrl | Search | AI | Alt | Space | Alt | Ctrl
+# (e.g. the official OPPO Pad 4 Pro Smart Touch Keyboard)
+#
+# After swapping, the thumb-position Alt keys next to the space bar act as
+# Ctrl, so Alt+C / Alt+V / Alt+X / Alt+Z / Alt+A give copy / paste / cut /
+# undo / select-all with a Mac-like thumb position. The corner Ctrl keys act
+# as Alt (e.g. corner Ctrl+Tab switches apps, like Alt+Tab).
+#
+# These four lines are the whole change. They are appended to a copy of the
+# AOSP English (US) key character map in oppo-pad-mac-layout.kcm, which is
+# what gets packaged into the APK. Scancodes are the standard Linux evdev
+# codes: 29 = KEY_LEFTCTRL, 56 = KEY_LEFTALT, 97 = KEY_RIGHTCTRL,
+# 100 = KEY_RIGHTALT.
+
+map key 29 ALT_LEFT
+map key 56 CTRL_LEFT
+map key 97 ALT_RIGHT
+map key 100 CTRL_RIGHT
